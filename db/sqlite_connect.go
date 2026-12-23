@@ -2,12 +2,15 @@ package db
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
 	"database/sql/driver"
+	"encoding/binary"
 	"fmt"
 	"log/slog"
 	"math"
 	"os"
+	"time"
 
 	mosqlite "modernc.org/sqlite"
 )
@@ -31,6 +34,18 @@ func init() {
 // 6371 km. The argument order (lon, lat) matches the SQL column order
 // (longitude, latitude) in the routes table, so callers can write
 // haversine_distance(centerLon, centerLat, longitude, latitude).
+// dayHash returns a pseudo-random float64 for the given object_id that is
+// deterministic for the current UTC day. It hashes the object_id with SHA-256,
+// converts to uint64, and applies modulo against the day number (days since
+// Unix epoch). The same object_id always produces the same value within a day,
+// but the value changes each day.
+func dayHash(objectID string) float64 {
+	day := time.Now().UTC().Unix() / 86400
+	h := sha256.Sum256([]byte(objectID))
+	num := binary.BigEndian.Uint64(h[:8])
+	return float64(num % uint64(day+1)) // day+1 avoids modulo-by-zero on epoch day 0
+}
+
 func haversineDistance(lon1, lat1, lon2, lat2 float64) float64 {
 	const R = 6371000.0 // Earth mean radius in metres
 

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	_ "modernc.org/sqlite"
 	"github.com/stretchr/testify/assert"
+	_ "modernc.org/sqlite"
 )
 
 // openTestDB opens a temporary in-memory SQLite database for testing.
