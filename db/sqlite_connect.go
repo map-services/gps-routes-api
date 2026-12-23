@@ -27,6 +27,13 @@ func init() {
 		lat2 := args[3].(float64)
 		return haversineDistance(lon1, lat1, lon2, lat2), nil
 	})
+	mosqlite.MustRegisterDeterministicScalarFunction("day_hash", 1, func(ctx *mosqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
+		objectID, ok := args[0].(string)
+		if !ok {
+			return nil, fmt.Errorf("day_hash expects a string argument")
+		}
+		return dayHash(objectID), nil
+	})
 }
 
 // haversineDistance returns the great-circle distance between two
