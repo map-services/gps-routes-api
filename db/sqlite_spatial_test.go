@@ -8,19 +8,20 @@ import (
 	"strings"
 	"testing"
 
+	_ "modernc.org/sqlite"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-// openHaversineTestDB opens a throwaway SQLite DB through the
-// "sqlite3_haversine" driver (registered in db/sqlite_connect.go init()),
-// which auto-registers the haversine_distance() SQL function on every connection.
+// openHaversineTestDB opens a throwaway SQLite DB through the "sqlite" driver
+// (modernc.org/sqlite). SQL functions are registered globally in db/sqlite_connect.go init().
 func openHaversineTestDB(t *testing.T) *sql.DB {
 	t.Helper()
 	path := t.TempDir() + "/haversine_test.db"
 	uri := "file:" + path + "?cache=shared&mode=rwc&_journal_mode=WAL&_synchronous=NORMAL"
-	dbh, err := sql.Open("sqlite3_haversine", uri)
-	assert.NoError(t, err)
+	dbh, err := sql.Open("sqlite", uri)
+	require.NoError(t, err)
 	dbh.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = dbh.Close() })
 	return dbh
@@ -78,6 +79,14 @@ func TestHaversineDistanceFunction(t *testing.T) {
 	).Scan(&dist)
 	assert.NoError(t, err)
 	assert.Equal(t, float64(0), dist)
+}
+
+func TestDayHashFunction(t *testing.T) {
+	dbh := openHaversineTestDB(t)
+	var first, second float64
+	require.NoError(t, dbh.QueryRow(`SELECT day_hash(?)`, "alpha").Scan(&first))
+	require.NoError(t, dbh.QueryRow(`SELECT day_hash(?)`, "alpha").Scan(&second))
+	assert.Equal(t, first, second)
 }
 
 // approxEq returns true if |a-b| < 1e-9, for float64 comparison in R*Tree tests.

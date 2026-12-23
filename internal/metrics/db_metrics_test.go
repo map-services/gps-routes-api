@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	_ "github.com/mattn/go-sqlite3"
 	"github.com/stretchr/testify/assert"
+	_ "modernc.org/sqlite"
 )
 
 // openTestDB opens a temporary in-memory SQLite database for testing.
 func openTestDB(t *testing.T) *sql.DB {
 	t.Helper()
-	db, err := sql.Open("sqlite3", ":memory:")
+	db, err := sql.Open("sqlite", "file:memdb1?mode=memory&cache=shared")
 	assert.NoError(t, err)
 	t.Cleanup(func() {
 		_ = db.Close()
