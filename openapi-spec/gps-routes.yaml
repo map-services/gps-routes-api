@@ -395,6 +395,12 @@ components:
               description: Activities the route is suitable for
               items:
                 type: string
+            named_entities:
+              type: array
+              nullable: true
+              description: Named entities associated with the route
+              items:
+                type: string
 
     # NOTE: this is NOT the same as a nearby route reference — see RouteSummary
     # for the full objects returned in RouteMetadata.nearby. This schema
