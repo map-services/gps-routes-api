@@ -49,17 +49,19 @@ Do **not** rely on memory or hard-coded field names — the spec describes:
 
 ## Authentication
 
-The API is protected by an API key sent in the `X-API-Key` request header. The
-key value lives in the project `.env` file under `GPS_ROUTES_API_KEY` and MUST
-be passed on every request:
+When the server has `GPS_ROUTES_API_KEY` configured, the API requires an API key
+in the `X-API-Key` request header. The key value lives in the project `.env`
+file under `GPS_ROUTES_API_KEY` and should be passed on every request:
 
 ```bash
 API_KEY="$(grep '^GPS_ROUTES_API_KEY=' .env | sed 's/^GPS_ROUTES_API_KEY=//')"
 ```
 
-A missing or invalid key returns `401`. Include `-H "X-API-Key: $API_KEY"` on
-every `curl` call. Also include `-H "Content-Type: application/json"` for
-`POST` requests.
+When API-key authentication is enabled, a missing or invalid key returns `401`.
+If the server environment variable is unset, the server logs a warning and
+disables API-key authentication. Include `-H "X-API-Key: $API_KEY"` on every
+`curl` call to a protected server. Also include
+`-H "Content-Type: application/json"` for `POST` requests.
 
 Base URL: `https://api.hz-nbg1.destructuring-bind.org` (use the live/staging
 server that matches the `.env` configuration).
@@ -254,7 +256,7 @@ curl -sS ... | jq '.details[] | {subtitle, content}'
 | Code | Meaning |
 |------|--------|
 | `400` | Invalid request: bad offset/limit range, both `boundingBox` and `nearby` specified, unknown facet field, or missing required fields |
-| `401` | Missing or invalid API key |
+| `401` | Missing or invalid API key when API-key authentication is enabled |
 | `404` | Route not found for the given `objectID` |
 | `500` | Internal server error |
 

@@ -6,12 +6,13 @@ info:
 servers:
   - url: https://api.hz-nbg1.destructuring-bind.org
     description: Production / canonical API endpoint
-# All endpoints exposed by this API require a valid API key sent in the
-# `X-API-Key` request header. The server compares the supplied key in
-# constant time against the `GPS_ROUTES_API_KEY` environment variable;
-# a missing or invalid key returns `401 Unauthorized`. Only `/healthz`,
-# `/ready` and CORS preflight (OPTIONS) requests bypass this check, and
-# none of those are exposed by this spec.
+# In protected deployments, endpoints require a valid API key sent in the
+# `X-API-Key` request header. The server compares the supplied key in constant
+# time against `GPS_ROUTES_API_KEY`; missing or invalid keys return
+# `401 Unauthorized`. If that environment variable is unset, the server logs a
+# warning and disables API-key authentication. When authentication is enabled,
+# only `/healthz`, `/ready` and CORS preflight (OPTIONS) requests bypass this
+# check, and none of those are exposed by this spec.
 security:
   - ApiKeyAuth: []
 paths:
@@ -84,7 +85,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
-          description: Unauthorized — missing or invalid API key in the `X-API-Key` header.
+          description: Unauthorized — missing or invalid API key in the `X-API-Key` header when API-key authentication is enabled.
           content:
             application/json:
               schema:
@@ -127,7 +128,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
-          description: Unauthorized — missing or invalid API key in the `X-API-Key` header.
+          description: Unauthorized — missing or invalid API key in the `X-API-Key` header when API-key authentication is enabled.
           content:
             application/json:
               schema:
@@ -162,7 +163,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/RefData"
         "401":
-          description: Unauthorized — missing or invalid API key in the `X-API-Key` header.
+          description: Unauthorized — missing or invalid API key in the `X-API-Key` header when API-key authentication is enabled.
           content:
             application/json:
               schema:
@@ -183,9 +184,12 @@ components:
       in: header
       name: X-API-Key
       description: |
-        API key for authenticating requests. Supply a valid key issued by the
-        API operator in the `X-API-Key` header. Requests missing this header
-        or with an invalid key are rejected with `401 Unauthorized`.
+        API key for authenticating requests when the server has
+        `GPS_ROUTES_API_KEY` configured. Supply a valid key issued by the API
+        operator in the `X-API-Key` header. Requests missing this header or
+        with an invalid key are rejected with `401 Unauthorized` when
+        authentication is enabled; if the environment variable is unset,
+        authentication is disabled.
   schemas:
     # A latitude/longitude pair. Used for the `_geoloc` field of route objects.
     # NOTE: the API serializes this as `_geoloc` ({lat, lng}), not as a GeoJSON

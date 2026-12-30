@@ -112,7 +112,7 @@ make import-data
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `GPS_ROUTES_API_KEY` | Yes | — | API key sent via `X-API-Key` header |
+| `GPS_ROUTES_API_KEY` | No | — | API key sent via `X-API-Key` header. If unset, the server logs a warning and disables API-key authentication; set it for protected deployments. |
 | `SQLITE_DB_PATH` | No | `./data/routes.db` | Path to the SQLite database |
 | `OS_NAMES_API_KEY` | No | — | API key for OSM names lookup (faceted search) |
 | `SEARCH_TIMEOUT_SECONDS` | No | `10` | Search query timeout in seconds |

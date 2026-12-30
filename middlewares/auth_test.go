@@ -104,8 +104,16 @@ func TestAuthMiddleware(t *testing.T) {
 
 		require.NoError(t, os.Unsetenv("GPS_ROUTES_API_KEY"), "unset GPS_ROUTES_API_KEY")
 
-		assert.Panics(t, func() {
-			AuthMiddleware()
-		})
+		middleware := AuthMiddleware()
+		req, err := http.NewRequest(http.MethodGet, "/test", nil)
+		require.NoError(t, err)
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = req
+
+		middleware(c)
+
+		assert.Equal(t, http.StatusOK, w.Code)
+		assert.False(t, c.IsAborted())
 	})
 }

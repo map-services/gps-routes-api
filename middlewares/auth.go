@@ -2,6 +2,7 @@ package middlewares
 
 import (
 	"crypto/subtle"
+	"log/slog"
 	"net/http"
 	"os"
 	"slices"
@@ -14,7 +15,10 @@ import (
 func AuthMiddleware(excluded ...string) gin.HandlerFunc {
 	apiKey := os.Getenv("GPS_ROUTES_API_KEY")
 	if apiKey == "" {
-		panic("GPS_ROUTES_API_KEY environment variable is not set")
+		slog.Warn("GPS_ROUTES_API_KEY environment variable is not set; API authentication is disabled")
+		return func(c *gin.Context) {
+			c.Next()
+		}
 	}
 
 	return func(c *gin.Context) {
