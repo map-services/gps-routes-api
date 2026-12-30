@@ -5,7 +5,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Launch HTTP server",
+            "name": "HTTP server",
             "type": "go",
             "request": "launch",
             "mode": "auto",
@@ -15,6 +15,15 @@
             "env": {
                 "GPS_ROUTES_API_KEY": "test-key"
             }
+        },
+        {
+            "name": "Healthcheck",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "main.go",
+            "args": ["healthcheck", "localhost:8080"],
+            "buildFlags": "-tags=sqlite,sqlite_fts5"
         },
         {
             "name": "Import data",

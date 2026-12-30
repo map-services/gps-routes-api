@@ -42,10 +42,8 @@ WORKDIR /src
 
 # libsqlite3-dev is required to CGO-compile github.com/mattn/go-sqlite3.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        ca-certificates \
-        libsqlite3-dev \
-    && rm -rf /var/lib/apt/lists/*
+    apt-get install -y --no-install-recommends libsqlite3-dev && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY go.mod go.sum ./
 RUN go mod download
@@ -71,21 +69,20 @@ RUN mkdir -p /src/data && \
 # The binary is statically linked (CGO + SQLite compiled in), so no system
 # libraries are needed at runtime.  BusyBox is a minimal image that provides
 # wget (for HEALTHCHECK) and a shell, while keeping the image tiny.
-FROM busybox AS runtime
+FROM gcr.io/distroless/static:nonroot AS runtime
 
 ENV GIN_MODE=release \
     SQLITE_DB_PATH=/app/data/routes.db
 
 WORKDIR /app
-COPY --from=build /gps-routes          /app/gps-routes
-COPY --from=build /src/data/routes.db   /app/data/routes.db
-COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+USER 65532:65532
+
+COPY --from=build --chown=65532:65532 /gps-routes           /app/gps-routes
+COPY --from=build --chown=65532:65532 /src/data/routes.db   /app/data/routes.db
 
 EXPOSE 8080/tcp
-
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -qO- "http://localhost:8080/healthz" || exit 1
 
 # `api-server <port>`; CMD supplies the default port.
 ENTRYPOINT ["./gps-routes", "api-server"]
 CMD ["8080"]
+HEALTHCHECK CMD ["./gps-routes", "healthcheck", "localhost:8080"]

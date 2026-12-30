@@ -67,7 +67,7 @@ docker-build:
 docker-run:
 	docker run --rm -p 8080:8080 \
 		-e SQLITE_DB_PATH=/app/data/routes.db \
-		-e GPS_ROUTES_API_KEY=your_key \
+		-e GPS_ROUTES_API_KEY=test-key \
 		gps-routes-api
 
 docker-push: docker-build
