@@ -13,6 +13,7 @@ dependencies = [
     "pyproj",
     "requests",
     "tqdm",
+    "flair>=0.15.1",
 ]
 
 [dependency-groups]
