@@ -42,6 +42,7 @@ CREATE TABLE routes (
     facilities JSON,  -- Array: ["parking", "cafe", ...]
     route_type TEXT,
     activities JSON,  -- Array: ["hiking", "walking", ...]
+    named_entities JSON,  -- Array of objects: ["Snowdon", ...]
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

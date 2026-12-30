@@ -61,7 +61,8 @@ func setupSQLiteTestDB(t *testing.T) (*sql.DB, func()) {
 			points_of_interest TEXT,
 			facilities TEXT,
 			route_type TEXT,
-			activities TEXT
+			activities TEXT,
+			named_entities TEXT
 		);
 
 		CREATE VIRTUAL TABLE routes_rtree USING rtree(
@@ -156,6 +157,7 @@ func TestSQLiteDbRepository_Store(t *testing.T) {
 		Facilities:        []string{"Parking", "Toilets"},
 		RouteType:         &routeType,
 		Activities:        []string{"Hiking", "Photography"},
+		NamedEntities:     []string{"Thames Path", "Westminster Abbey"},
 		CreatedAt:         time.Now(),
 		Images: []domain.Image{
 			{Src: "http://example.com/img1.jpg", Title: "Image 1", Caption: "Caption 1"},
@@ -175,6 +177,7 @@ func TestSQLiteDbRepository_Store(t *testing.T) {
 	require.NoError(t, err, "retrieve route")
 	require.NotNil(t, retrieved, "route not found")
 	assert.Equal(t, "Test Route", retrieved.Title)
+	assert.Equal(t, route.NamedEntities, retrieved.NamedEntities)
 }
 
 func TestSQLiteDbRepository_ConcurrentWrites(t *testing.T) {

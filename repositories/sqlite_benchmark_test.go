@@ -85,7 +85,8 @@ func setupBenchmarkDB(b *testing.B) (*sql.DB, func()) {
 			points_of_interest TEXT,
 			facilities TEXT,
 			route_type TEXT,
-			activities TEXT
+			activities TEXT,
+			named_entities TEXT
 		);
 
 		CREATE VIRTUAL TABLE routes_rtree USING rtree(

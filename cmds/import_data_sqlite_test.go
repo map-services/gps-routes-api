@@ -71,6 +71,7 @@ func TestSQLiteImportData_RoundTrip(t *testing.T) {
 		DistanceKm:       10.5,
 		CreatedAt:        time.Now(),
 		HeadlineImageUrl: strPtr("http://example.com/img1.jpg"),
+		NamedEntities:    []string{"Thames Path", "Westminster Abbey"},
 	})
 
 	writeRouteBackup(t, filepath.Join(backupDir, "route-2.json"), &domain.RouteMetadata{
@@ -105,6 +106,7 @@ func TestSQLiteImportData_RoundTrip(t *testing.T) {
 	assert.NotNil(t, r1)
 	assert.Equal(t, "Test Route 1", r1.Title)
 	assert.Equal(t, "http://example.com/img1.jpg", *r1.HeadlineImageUrl)
+	assert.Equal(t, []string{"Thames Path", "Westminster Abbey"}, r1.NamedEntities)
 	assert.Empty(t, r1.Images)
 	assert.Empty(t, r1.Details)
 

@@ -77,8 +77,8 @@ func (repo *SQLiteDbRepository) StoreBatch(ctx context.Context, routes []*domain
 		    gpx_url, longitude, latitude, distance_km, description, video_url,
 		    display_address, postcode, district, county, region,
 			state, country, estimated_duration, difficulty, terrain,
-			points_of_interest, facilities, route_type, activities
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+			points_of_interest, facilities, route_type, activities, named_entities
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 	insertRouteStmt, err := tx.PrepareContext(ctx, insertRouteSQL)
 	if err != nil {
 		return fmt.Errorf("preparing route insert: %w", err)
@@ -117,6 +117,7 @@ func (repo *SQLiteDbRepository) StoreBatch(ctx context.Context, routes []*domain
 		activitiesJSON, _ := json.Marshal(route.Activities)
 		facilitiesJSON, _ := json.Marshal(route.Facilities)
 		pointsOfInterestJSON, _ := json.Marshal(route.PointsOfInterest)
+		namedEntitiesJSON, _ := json.Marshal(route.NamedEntities)
 
 		// Insert or replace route
 		_, err = insertRouteStmt.ExecContext(ctx,
@@ -125,7 +126,7 @@ func (repo *SQLiteDbRepository) StoreBatch(ctx context.Context, routes []*domain
 			route.Description, nz(route.VideoUrl), nz(route.DisplayAddress), nz(route.Postcode), nz(route.District),
 			nz(route.County), nz(route.Region), nz(route.State), nz(route.Country), nz(route.EstimatedDuration),
 			nz(route.Difficulty), string(terrainJSON), string(pointsOfInterestJSON), string(facilitiesJSON),
-			nz(route.RouteType), string(activitiesJSON))
+			nz(route.RouteType), string(activitiesJSON), string(namedEntitiesJSON))
 		if err != nil {
 			return fmt.Errorf("inserting route %s: %w", route.ObjectID, err)
 		}
@@ -189,13 +190,13 @@ func (repo *SQLiteDbRepository) FindByObjectID(ctx context.Context, objectID str
 				display_address, postcode, district, county,
 				region, state, country, estimated_duration,
 				difficulty, terrain, points_of_interest,
-				facilities, route_type, activities
+				facilities, route_type, activities, named_entities
 			FROM routes
 			WHERE object_id = ?`
 
 	var route domain.RouteMetadata
 	var latitude, longitude float64
-	var terrainJSON, activitiesJSON, facilitiesJSON, pointsOfInterestJSON string
+	var terrainJSON, activitiesJSON, facilitiesJSON, pointsOfInterestJSON, namedEntitiesJSON string
 
 	// Direct column scan
 	err := repo.db.QueryRowContext(ctx, mainQuery, objectID).Scan(
@@ -204,7 +205,8 @@ func (repo *SQLiteDbRepository) FindByObjectID(ctx context.Context, objectID str
 		&route.GpxUrl, &route.DistanceKm, &route.VideoUrl, &route.DisplayAddress,
 		&route.Postcode, &route.District, &route.County, &route.Region,
 		&route.State, &route.Country, &route.EstimatedDuration, &route.Difficulty,
-		&terrainJSON, &pointsOfInterestJSON, &facilitiesJSON, &route.RouteType, &activitiesJSON)
+		&terrainJSON, &pointsOfInterestJSON, &facilitiesJSON, &route.RouteType,
+		&activitiesJSON, &namedEntitiesJSON)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -224,6 +226,9 @@ func (repo *SQLiteDbRepository) FindByObjectID(ctx context.Context, objectID str
 	}
 	if err := json.Unmarshal([]byte(pointsOfInterestJSON), &route.PointsOfInterest); err != nil {
 		return nil, fmt.Errorf("unmarshalling points_of_interest: %w", err)
+	}
+	if err := json.Unmarshal([]byte(namedEntitiesJSON), &route.NamedEntities); err != nil {
+		return nil, fmt.Errorf("unmarshalling named_entities: %w", err)
 	}
 
 	route.StartPosition = common.GeoLoc{Latitude: latitude, Longitude: longitude}
