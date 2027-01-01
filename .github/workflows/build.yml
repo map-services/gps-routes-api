@@ -23,8 +23,14 @@ jobs:
         with:
           node-version: "25"
 
+      - name: Cache OpenAPI Generator JAR
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm/_npx
+          key: openapi-generator-${{ runner.os }}-cli-2.45.0-${{ hashFiles('openapitools.json') }}
+
       - name: Check spec
-        run: npx @openapitools/openapi-generator-cli validate -i openapi-spec/gps-routes.yaml
+        run: npx --yes @openapitools/openapi-generator-cli@2.45.0 validate -i openapi-spec/gps-routes.yaml
 
   build-and-test:
     runs-on: ubuntu-latest
