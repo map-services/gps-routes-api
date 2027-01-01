@@ -16,7 +16,7 @@ build-sqlite:
 # The binary is still statically linked (no dynamic libsqlite3 dependency) because
 # go-sqlite3 compiles SQLite from source into the binary.
 build-static:
-	CGO_ENABLED=1 go build -tags "sqlite,sqlite_fts5" -ldflags "-extldflags '-static'" -o gps-routes .
+	CGO_ENABLED=1 go build -tags "sqlite,sqlite_fts5,osusergo" -ldflags "-extldflags '-static'" -o gps-routes .
 
 # --- Run targets ---
 

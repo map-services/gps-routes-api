@@ -52,9 +52,10 @@ COPY . .
 
 # Compile a statically-linked binary with the sqlite build tags (FTS5 via
 # sqlite_fts5 tag; R*Tree and haversine_distance() are Go-registered, no
-# external extension).  The -extldflags '-static' flag links the C SQLite
-# library into the binary so the runtime image needs no system libraries.
-RUN go build -tags "sqlite,sqlite_fts5" -ldflags="-w -s -extldflags '-static'" -o /gps-routes .
+# external extension). osusergo uses Go's passwd-file lookup instead of the
+# libc lookup that fails for UID 65532 in the runtime image. The
+# -extldflags '-static' flag links SQLite into the binary.
+RUN go build -tags "sqlite,sqlite_fts5,osusergo" -ldflags="-w -s -extldflags '-static'" -o /gps-routes .
 
 # Seed /app/data/routes.db from the bundled sample backup.
 # setupSQLiteDB recreates the schema (00002_sqlite_schema.sql, incl.
